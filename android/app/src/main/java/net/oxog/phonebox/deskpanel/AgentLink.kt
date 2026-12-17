@@ -974,14 +974,17 @@ class AgentLink(private val context: Context, private val onConnectedRouteChange
             }
 
             /**
-             * Reads https://ersinkoc.github.io/phonebox/pair/#v=1&... (the QR code; the data is in the fragment so it
+             * Reads https://ersinkoc.github.io/phonebox/pair/#v=1&... or the same path on thenaai.github.io (the QR code; the data is in the fragment so it
              * never reaches a web server) or phonebox://pair?v=1&... (the "Open in PhoneBox" button on that page).
              * Anything malformed returns null.
              */
+            /** The pairing page hosts: upstream's (agents from ersinkoc/phonebox releases) and the ThenaAI fork's. */
+            private val PAIR_HOSTS = setOf("ersinkoc.github.io", "thenaai.github.io")
+
             fun parse(uri: Uri?): PairLink? {
                 if (uri == null) return null
                 val raw = when {
-                    uri.scheme == "https" && uri.host == "ersinkoc.github.io" && uri.path?.startsWith("/phonebox/pair") == true -> uri.encodedFragment
+                    uri.scheme == "https" && uri.host in PAIR_HOSTS && uri.path?.startsWith("/phonebox/pair") == true -> uri.encodedFragment
                     uri.scheme == "phonebox" && uri.host == "pair" -> uri.encodedQuery
                     else -> null
                 } ?: return null
