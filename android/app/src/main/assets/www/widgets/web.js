@@ -457,6 +457,13 @@ W.exchange = {
   },
 };
 
+// Market cap in short form: 1.94T, 312.5B, 845M.
+const capShort = (n) => {
+  if (!(n > 0)) return '';
+  for (const [d, s] of [[1e12, 'T'], [1e9, 'B'], [1e6, 'M']]) if (n >= d) return (n / d).toFixed(n / d >= 100 ? 0 : 2) + s;
+  return fmtNum(n);
+};
+
 W.crypto = {
   needs: ['tick'],
   create(box, { o }) {
@@ -471,7 +478,9 @@ W.crypto = {
           const cv = h('canvas', 'fx-sp');
           const series = c.sparkline_in_7d?.price || [];
           requestAnimationFrame(() => sparkLine(cv, series, (c.price_change_percentage_24h ?? 0) >= 0 ? '#22c55e' : '#ef4444'));
-          return h('div', 'fx-i', h('b', null, (c.symbol || '').toUpperCase()), h('span', 'fx-v', fmtNum(c.current_price)), pctSpan(c.price_change_percentage_24h ?? 0), cv);
+          const cap = o.marketCap ? capShort(c.market_cap) : '';
+          const price = h('span', 'fx-v', fmtNum(c.current_price), cap ? h('small', 'fx-cap', 'MCap ' + cap) : null);
+          return h('div', 'fx-i', h('b', null, (c.symbol || '').toUpperCase()), price, pctSpan(c.price_change_percentage_24h ?? 0), cv);
         }));
         return fresh(d);
       } catch (_) { list.replaceChildren(h('div', 'empty', t('w.pricesUnavailable'))); return false; }

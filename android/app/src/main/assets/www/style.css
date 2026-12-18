@@ -2266,6 +2266,7 @@ body[data-theme="white"] .cpt-bar { background: var(--line); }
 .chg.up { color: #4ade80; }
 .chg.down { color: #f87171; }
 .fx-sp { width: 100%; height: 22px; }
+.fx-cap { display: block; font-size: .72em; font-weight: 400; color: var(--muted); }
 @container (max-width: 260px) { .fx-i { grid-template-columns: var(--fx-name, 3.4em) minmax(0, 1fr) auto; } .fx-sp { display: none; } }
 
 /* ---------- image ---------- */
