@@ -679,7 +679,8 @@ W.stat = {
     const m = METRICS[o.metric] || METRICS.cpu;
     const floor = m.rate ? networkScaleFloor(o.netMinKBps) : 0;
     const ram = o.metric === 'ram';
-    if (ram) box.classList.add('stat-ram');
+    // capacity: false shows RAM like the other tiles (no "29.7 / 36 GB" squeezed in beside a short tile's value)
+    if (ram && o.capacity !== false) box.classList.add('stat-ram');
     let c = color(m.color);
     box.style.setProperty('--c', c);
     const canvas = h('canvas');

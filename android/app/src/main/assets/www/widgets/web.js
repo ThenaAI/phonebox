@@ -464,11 +464,38 @@ const capShort = (n) => {
   return fmtNum(n);
 };
 
+// Compact: one coin as a metric tile (name, price, 24-hour change), the 7-day trend faint behind it.
+const COIN_COLORS = { bitcoin: '#f7931a', ethereum: '#8c8cf7' };
+function cryptoTile(box, coin, cur) {
+  box.classList.remove('w-crypto'); // the list layout's flex column and padding would stretch the tile
+  box.classList.add('w-stat');
+  box.style.setProperty('--c', COIN_COLORS[coin] || '#f59e0b');
+  const canvas = h('canvas');
+  const lbl = h('div', 't-label', coin.slice(0, 3).toUpperCase());
+  const val = h('b', null, '—'), chg = h('div', 't-sub', ' ');
+  box.append(canvas, lbl, h('div', 't-val', val), chg);
+  const load = every(5 * 60_000, async () => {
+    try {
+      const d = await cached(`cg:${cur}:${coin}`, `https://api.coingecko.com/api/v3/coins/markets?vs_currency=${cur}&ids=${coin}&sparkline=true&price_change_percentage=24h`, 5 * 60_000);
+      const c = d[0];
+      if (!c) throw new Error('no coin');
+      const up = (c.price_change_percentage_24h ?? 0) >= 0;
+      lbl.textContent = (c.symbol || coin).toUpperCase();
+      val.textContent = fmtNum(c.current_price);
+      chg.replaceChildren(pctSpan(c.price_change_percentage_24h ?? 0));
+      requestAnimationFrame(() => sparkLine(canvas, c.sparkline_in_7d?.price || [], up ? '#22c55e' : '#ef4444'));
+      return fresh(d);
+    } catch (_) { val.textContent = '—'; return false; }
+  });
+  return { update: load };
+}
+
 W.crypto = {
   needs: ['tick'],
   create(box, { o }) {
     const coins = lines(o.coins, ['bitcoin', 'ethereum', 'solana']).map((s) => s.toLowerCase()).slice(0, 8);
     const cur = (o.currency || 'usd').toLowerCase();
+    if (o.compact) return cryptoTile(box, coins[0] || 'bitcoin', cur);
     const list = h('div', 'fx-list', h('div', 'empty', t('w.loading')));
     box.append(h('div', 'w-title', tp('Crypto'), h('span', 'w-sub', cur.toUpperCase() + ' · 24 h · 7 d')), list);
     const load = every(5 * 60_000, async () => {
