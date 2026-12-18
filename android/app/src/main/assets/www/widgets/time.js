@@ -79,20 +79,23 @@ W.progress = {
 
 W.stopwatch = {
   needs: ['fast'],
-  create(box, { page, w }) {
+  create(box, { o = {}, page, w }) {
+    // simple: no title and no laps, the time as large as the card allows, start/pause and an always-there reset
+    const simple = o.simple === true;
+    if (simple) box.classList.add('sw-simple');
     const key = `sw:${page.id}/${w.id}`;
     let st = store.get(key, null) || { start: null, acc: 0, laps: [] };
     const save = () => store.set(key, st);
     const t = h('div', 'sw-t'), laps = h('div', 'sw-laps');
     const a = labelled(h('button', 'pb main', icon('play')), tr('w.a.start')), b = labelled(h('button', 'pb', icon('rotate-ccw')), tr('w.a.restart'));
-    box.append(h('div', 'timer-layout', h('div', 'w-title', en('Stopwatch')), t, h('div', 'pomo-btns', b, a), laps));
+    box.append(h('div', 'timer-layout', simple ? null : h('div', 'w-title', en('Stopwatch')), t, h('div', 'pomo-btns', b, a), simple ? null : laps));
     const elapsed = () => st.acc + (st.start ? Date.now() - st.start : 0);
     const fmtSw = (ms) => { const s = Math.floor(ms / 1000); const hh = Math.floor(s / 3600); return (hh ? hh + ':' + pad(Math.floor((s % 3600) / 60)) : Math.floor(s / 60)) + ':' + pad(s % 60) + '.' + (eInk ? Math.floor((ms % 1000) / 100) : pad(Math.floor((ms % 1000) / 10))); }; // e-ink redraws every few seconds: tenths there
     const renderLaps = () => laps.replaceChildren(...st.laps.slice(-6).reverse().map((l, i, arr) => h('div', 'sw-lap', h('span', null, '#' + (st.laps.length - i)), h('span', null, fmtSw(l)))));
-    const paint = () => { a.replaceChildren(icon(st.start ? 'pause' : 'play')); b.replaceChildren(icon(st.start ? 'flag' : 'rotate-ccw')); labelled(a, tr(st.start ? 'w.a.pause' : 'w.a.start')); labelled(b, tr(st.start ? 'w.a.lap' : 'w.a.restart')); box.classList.toggle('run', !!st.start); };
-    const draw = () => { t.textContent = fmtSw(elapsed()); };
+    const paint = () => { a.replaceChildren(icon(st.start ? 'pause' : 'play')); b.replaceChildren(icon(st.start && !simple ? 'flag' : 'rotate-ccw')); labelled(a, tr(st.start ? 'w.a.pause' : 'w.a.start')); labelled(b, tr(st.start && !simple ? 'w.a.lap' : 'w.a.restart')); box.classList.toggle('run', !!st.start); };
+    const draw = () => { const v = fmtSw(elapsed()); t.textContent = v; if (simple) t.style.setProperty('--n', v.length); };
     a.addEventListener('click', () => { haptic(); if (st.start) { st.acc = elapsed(); st.start = null; } else st.start = Date.now(); save(); paint(); draw(); });
-    b.addEventListener('click', () => { haptic(); if (st.start) st.laps.push(elapsed()); else st = { start: null, acc: 0, laps: [] }; save(); paint(); renderLaps(); draw(); });
+    b.addEventListener('click', () => { haptic(); if (st.start && !simple) st.laps.push(elapsed()); else st = { start: null, acc: 0, laps: [] }; save(); paint(); renderLaps(); draw(); });
     paint(); renderLaps();
     // the panel's fast tick comes every 250 ms, which shows the hundredths jumping; while running, each animation frame
     // redraws them too. The frames stop shortly after the ticks do (night screen, idle panel, another page shown) and

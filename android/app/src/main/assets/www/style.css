@@ -1237,6 +1237,14 @@ html.beat-3 .sess.busy .st, html.beat-4 .sess.shell .st, html.beat-2 .sess.waiti
 .sw-t { font-size: min(30cqh, 15cqw); font-weight: 300; letter-spacing: -0.02em; line-height: 1.1; color: var(--muted); }
 .w-stopwatch.run .sw-t { color: var(--text); }
 .w-stopwatch { --q: #22c55e; }
+/* simple: the digits fill the card; --n (the number of characters shown) keeps an hours value inside it too */
+.w-stopwatch.sw-simple { justify-content: center; }
+.w-stopwatch.sw-simple .sw-t { font-size: min(72cqh, calc(140cqw / var(--n, 7))); line-height: 1; font-variant-numeric: tabular-nums; }
+@container (min-aspect-ratio: 3/2) {
+  .w-stopwatch.sw-simple .timer-layout { grid-template-rows: auto; }
+  .w-stopwatch.sw-simple .timer-layout > .pomo-btns { grid-area: 1 / 2; gap: 10px; }
+  .w-stopwatch.sw-simple .timer-layout .pb { width: min(28cqh, 58px); height: min(28cqh, 58px); }
+}
 .sw-laps { align-self: stretch; overflow: hidden; display: flex; flex-direction: column; gap: 2px; min-height: 0; flex: 1; }
 .sw-lap { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); padding: 1px 6px; }
 .w-timer { justify-content: space-between; }
